@@ -99,7 +99,7 @@ in
         eslint_d
         fish
         golangci-lint
-        hadolint
+        # hadolint
         htmlhint
         nix
         ruff

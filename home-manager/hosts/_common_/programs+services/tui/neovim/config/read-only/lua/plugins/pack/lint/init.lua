@@ -3,7 +3,7 @@ local lint = require("lint")
 lint.linters.jq.cmd = "gojq"
 
 lint.linters_by_ft = {
-	dockerfile = { "hadolint" },
+	-- dockerfile = { "hadolint" },
 	env = { "dotenv_linter" },
 	fish = { "fish" },
 	go = { "golangcilint" },
