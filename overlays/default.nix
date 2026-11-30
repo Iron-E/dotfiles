@@ -15,7 +15,7 @@ in
   # This one contains whatever you want to overlay
   # You can change versions, add patches, set compilation flags, anything really.
   # https://nixos.wiki/wiki/Overlays
-  modifications = _final: prev: {
+  modifications = final: prev: {
     vimix-gtk-theme-beryl =
       let
         vimixPkgs = nixpkgs-vimix.legacyPackages.${prev.stdenv.targetPlatform.system};
@@ -30,26 +30,28 @@ in
 
     zellij-unwrapped =
       let
-        base = prev.zellij-unwrapped.overrideAttrs (
-          finalAttrs: prevAttrs: {
-            version = "0.46.0";
-            src = prevAttrs.src.override {
-              hash = "sha256-JpSNWC6jHahirUmnWRZKiVRonFjjIZx9j0V//6t1+iM=";
-            };
+        upstreamCurrent = prev.lib.versionAtLeast prev.zellij-unwrapped.version "0.46.1";
+        warn = prev.lib.warnIf upstreamCurrent "zellij-unwrapped 0.46.1 is in nixpkgs, the version override can be removed";
+        base = warn (
+          if upstreamCurrent then
+            prev.zellij-unwrapped
+          else
+            prev.zellij-unwrapped.overrideAttrs (
+              finalAttrs: prevAttrs: {
+                version = "0.46.1";
+                src = prevAttrs.src.override {
+                  hash = "sha256-sLH3ox4DY6JkrQAaI8IxnA7or1458gF4nEKBuPuQPI8=";
+                };
 
-            cargoDeps = prev.rustPlatform.fetchCargoVendor {
-              inherit (finalAttrs) pname version src;
-              hash = "sha256-i3Vh7w9YeGUkGIsbqA2UIiLtMqsSC+/ehdSDIfTckM8=";
-            };
-          }
+                cargoDeps = prev.rustPlatform.fetchCargoVendor {
+                  inherit (finalAttrs) pname version src;
+                  hash = "sha256-qkXg4Vt+x3r1zka5htPtlO28B6bh+oiKGsinCdBASFA=";
+                };
+
+                buildInputs = (prevAttrs.buildInputs or [ ]) ++ [ prev.aws-lc ];
+              }
+            )
         );
-
-        runtimeDeps = [
-          prev.libGL
-          prev.libxkbcommon
-          prev.wayland
-          prev.fontconfig
-        ];
 
         canRun = prev.stdenv.buildPlatform.canExecute prev.stdenv.hostPlatform;
       in
@@ -67,13 +69,6 @@ in
         postBuild = # runs right after the lndir pass
           prev.lib.optionalString prev.stdenv.hostPlatform.isLinux # bash
             ''
-              # lndir left bin/zellij as a symlink into the read-only base store path, so patchelf can't patch through it.
-              rm $out/bin/zellij
-              cp ${base}/bin/zellij $out/bin/zellij
-              chmod u+w $out/bin/zellij # cp copies the 555 mode
-
-              patchelf --add-rpath ${prev.lib.makeLibraryPath runtimeDeps} $out/bin/zellij
-
               # Desktop integration, per upstream PACKAGING_DESKTOP.md.
               install -Dm644 ${base.src}/assets/dev.zellij.Zellij.desktop \
                 $out/share/applications/dev.zellij.Zellij.desktop
