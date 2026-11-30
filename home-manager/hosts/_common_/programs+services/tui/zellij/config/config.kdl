@@ -133,7 +133,7 @@ keybinds clear-defaults=true {
 		bind "Right" { GoToNextSession; }
 		bind "d" { Detach; }
 		bind "f" { ToggleHostFullscreen; SwitchToMode "Normal"; }
-		bind "i" { ToggleSessionCard; SwitchToMode "Normal"; }
+		bind "i" { ToggleSessionCard; SwitchToMode "Locked"; }
 		bind "o" { SwitchToMode "normal"; }
 		bind "q" { Quit; }
 
