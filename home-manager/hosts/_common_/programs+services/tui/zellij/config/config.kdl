@@ -1257,7 +1257,7 @@ attention {
 
     // When a new session shows its session card: "attention" (when
     // something needs you), "always" or "never".
-    startup_card "attention"
+    startup_card "never"
 
     // Which inbox items the desktop app shows as desktop notifications,
     // one type per line.
