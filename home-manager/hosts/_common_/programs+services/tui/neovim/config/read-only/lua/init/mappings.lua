@@ -36,11 +36,6 @@ vim.api.nvim_set_keymap("x", "<Leader>s", ":sort iu<CR>", no_opts)
 -- Enter exmode
 vim.api.nvim_set_keymap("n", "gQ", "<Cmd>exmode<CR>", noremap)
 
---- Restore nvim 0.12 default
-vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", {
-	desc = ":help CTRL-L-default",
-})
-
 --- Replay last macro, nvim 0.13 changed this
 vim.keymap.set("n", "Q", function()
 	local reg = vim.fn.reg_recorded()
@@ -80,19 +75,19 @@ vim.api.nvim_set_keymap("v", "gm", "zq", noremap)
 vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
 
 -- Navigate cursors
-vim.api.nvim_set_keymap("n", "[m", "[C", noremap)
-vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
-
 vim.api.nvim_set_keymap("n", "]m", "]C", noremap)
 vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 
+vim.api.nvim_set_keymap("n", "[m", "[C", noremap)
+vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
+
 -- Toggle follow mode
-vim.api.nvim_set_keymap("n", "<Esc>", "q=", noremap)
+vim.api.nvim_set_keymap("n", "<Leader>m", "q=", noremap)
 vim.api.nvim_set_keymap("n", "q=", "<Nop>", noremap)
 
 -- Toggle cursors
+vim.api.nvim_set_keymap("n", "gM", "gQ", noremap)
 vim.api.nvim_set_keymap("n", "gQ", "<Nop>", noremap)
-vim.api.nvim_set_keymap("n", "<Leader>m", "<Cmd>ToggleMulticursor<CR>", noremap)
 
 --[[
    ____              _
