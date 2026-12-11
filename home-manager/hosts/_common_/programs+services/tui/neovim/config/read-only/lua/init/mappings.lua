@@ -33,6 +33,80 @@ vim.api.nvim_set_keymap("x", "P", "p", noremap)
 -- Sort selected text
 vim.api.nvim_set_keymap("x", "<Leader>s", ":sort iu<CR>", no_opts)
 
+-- Enter exmode
+vim.api.nvim_set_keymap("n", "gQ", "<Cmd>exmode<CR>", noremap)
+
+--- Restore nvim 0.12 default
+vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", {
+	desc = ":help CTRL-L-default",
+})
+
+--- Replay last macro, nvim 0.13 changed this
+vim.keymap.set("n", "Q", function()
+	local reg = vim.fn.reg_recorded()
+	return reg == "" and "" or ("@" .. reg)
+end, {
+	desc = "Replay last macro",
+	expr = true,
+})
+
+vim.keymap.set("x", "Q", function()
+	if vim.fn.mode() == "V" then
+		return ":normal! @" .. vim.fn.reg_recorded() .. "<CR>"
+	end
+	return "Q"
+end, {
+	desc = "Replay last macro",
+	silent = true,
+	expr = true,
+})
+
+--[[
+   __  ___     ____  _
+  /  |/  /_ __/ / /_(_)_____ _________ ___  ____
+ / /|_/ / // / / __/ / __/ // / __(_-</ _ \/ __/
+/_/  /_/\_,_/_/\__/_/\__/\_,_/_/ /___/\___/_/
+--]]
+
+-- Toggle cursor
+vim.api.nvim_set_keymap("n", "M", "Q", noremap)
+vim.api.nvim_set_keymap("v", "M", "Q", noremap)
+
+-- Set cursors across buffer
+vim.api.nvim_set_keymap("n", "gm", "zq", noremap)
+vim.api.nvim_set_keymap("n", "zq", "<Nop>", noremap)
+
+vim.api.nvim_set_keymap("v", "gm", "zq", noremap)
+vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
+
+-- Navigate cursors
+vim.api.nvim_set_keymap("n", "[m", "[C", noremap)
+vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
+
+vim.api.nvim_set_keymap("n", "]m", "]C", noremap)
+vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
+
+-- Toggle follow mode
+vim.api.nvim_set_keymap("n", "<Leader>m", "q=", noremap)
+vim.api.nvim_set_keymap("n", "q=", "<Nop>", noremap)
+
+-- Toggle cursors
+vim.api.nvim_set_keymap("n", "gQ", "<Nop>", noremap)
+vim.api.nvim_set_keymap("n", "gM", "", {
+	desc = "Toggle multicursors",
+	expr = true,
+	noremap = true,
+	callback = function()
+		local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+		local is_active = #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) ~= 0
+		if is_active then
+			vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+		else
+			return "gQ"
+		end
+	end,
+})
+
 --[[
    ____              _
   / __/__  ___ _____(_)__  ___ _
@@ -50,10 +124,6 @@ vim.api.nvim_set_keymap("", "<Leader>rk", "kJi<C-m><Esc>", noremap)
 vim.api.nvim_set_keymap("n", "<Leader>%", "<Cmd>%y+<CR>", noremap)
 vim.api.nvim_set_keymap("n", "<Leader>Y", '"+y$', noremap)
 vim.keymap.set({ "x", "n" }, "<Leader>y", '"+y')
-
--- Paste from clipboard
-vim.api.nvim_set_keymap("n", "<Leader>p", "a<C-r>+<Esc>", noremap)
-vim.api.nvim_set_keymap("n", "<Leader>P", "A<C-r>+<Esc>", noremap)
 
 -- Move lines visually rather than logically
 vim.api.nvim_set_keymap("", "<C-j>", "gj", noremap)
@@ -88,8 +158,6 @@ vim.api.nvim_set_keymap("n", "<Leader>l", "<Cmd>ToggleWinWrap<CR>", {})
 
 -- Toggle Spellcheck
 vim.api.nvim_set_keymap("n", "<Leader>s", "<Cmd>ToggleWinSpell<CR>", {})
-
-vim.api.nvim_set_keymap("n", "<Leader>m", "<Cmd>ToggleMouse<CR>", {})
 
 --[[
  _      ___         __

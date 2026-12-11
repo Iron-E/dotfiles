@@ -84,7 +84,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			return
 		end
 
-		vim.api.nvim_set_option_value("foldexpr", "v:lua.vim.lsp.foldexpr()", { scope = "local" })
+		vim.api.nvim_set_option_value("foldexpr", vim.lsp.foldexpr, { scope = "local" })
 	end,
 })
 

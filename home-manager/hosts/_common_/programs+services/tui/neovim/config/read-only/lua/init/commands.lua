@@ -112,14 +112,6 @@ vim.api.nvim_create_user_command(
 	no_opts
 )
 
-vim.api.nvim_create_user_command(
-	"ToggleMouse",
-	toggle("mouse", false, function(v)
-		return v == "" and "nvi" or ""
-	end),
-	no_opts
-)
-
 do
 	--- @param pattern string
 	--- @param mode? 'previous'|'next'|'first'|'last'

@@ -22,7 +22,7 @@ vim.api.nvim_set_option_value("exrc", true, {}) -- Allow project-local config
 vim.opt.fillchars = { fold = " ", msgsep = "▔" } -- Set folds to not trail dots
 vim.api.nvim_set_option_value("foldlevelstart", 99, {}) -- starting fold level
 vim.api.nvim_set_option_value("foldmethod", "indent", {}) -- Set folding to occur from a marker
-vim.api.nvim_set_option_value("foldtext", "v:lua.NeatFoldText()", {}) -- Set text of folds
+vim.api.nvim_set_option_value("foldtext", NeatFoldText, {}) -- Set text of folds
 vim.opt.formatoptions:append("ro")
 vim.api.nvim_set_option_value("ignorecase", true, {}) -- Case insensitive search by default
 vim.api.nvim_set_option_value("inccommand", "split", {}) -- Show regular expression previews in a split

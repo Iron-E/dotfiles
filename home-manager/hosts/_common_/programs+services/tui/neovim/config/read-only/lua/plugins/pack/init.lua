@@ -131,16 +131,8 @@ local function get_package_names()
 end
 
 vim.api.nvim_create_user_command("PackClean", function()
-	local plugins = vim.pack.get(nil, { info = false })
-
-	local active_plugin_names = {}
-	for _, plugin in ipairs(plugins) do
-		if not plugin.active then
-			table.insert(active_plugin_names, plugin.spec.name)
-		end
-	end
-
-	vim.pack.del(active_plugin_names)
+	vim.deprecate("PackClean", "packdel ++all", "")
+	vim.api.nvim_command("packdel ++all")
 end, {
 	desc = "Clean inactive packages",
 })
@@ -166,7 +158,10 @@ vim.api.nvim_create_user_command("PackRestore", function(args)
 		fargs = args.fargs
 	end
 
-	vim.pack.update(fargs, { target = "lockfile" })
+	table.insert(fargs, 1, "++lockfile")
+
+	vim.deprecate("PackRestore", "packupdate ++lockfile", "")
+	vim.cmd.packupdate({ args = fargs })
 end, {
 	desc = "Restore a package to its lockfile version",
 	nargs = "?",
@@ -174,14 +169,10 @@ end, {
 })
 
 vim.api.nvim_create_user_command("PackUpdate", function(args)
-	local fargs
-	if #args.fargs > 0 then
-		fargs = args.fargs
-	end
-
-	vim.pack.update(fargs)
+	vim.deprecate("PackUpdate", "packupdate", "")
+	vim.cmd.packupdate({ args = args.fargs })
 end, {
-	desc = "Clean inactive packages",
+	desc = "Update plugins",
 	nargs = "?",
 	complete = get_package_names,
 })

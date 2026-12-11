@@ -119,10 +119,8 @@ vim.api.nvim_create_autocmd("FileType", {
 			task = install_parsers({ lang })
 		end
 
-		local buf = ev.buf
-		local win = vim.fn.bufwinid(buf)
 		task:await(function()
-			vim.api.nvim_command("TSWinEnable " .. win .. " " .. buf)
+			vim.api.nvim_command("TSWinEnable " .. ev.win .. " " .. ev.buf)
 		end)
 	end,
 })

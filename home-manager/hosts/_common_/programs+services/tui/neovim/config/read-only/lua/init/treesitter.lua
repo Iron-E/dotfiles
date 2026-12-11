@@ -90,7 +90,7 @@ local function ts_win_enable(opts)
 	end
 
 	-- use treesitter for folds
-	vim.api.nvim_set_option_value("foldexpr", "v:lua.vim.treesitter.foldexpr()", { win = winid })
+	vim.api.nvim_set_option_value("foldexpr", vim.treesitter.foldexpr, { win = winid })
 end
 
 vim.api.nvim_create_user_command("TSWinEnable", function(args)

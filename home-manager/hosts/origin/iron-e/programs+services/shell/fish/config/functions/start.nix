@@ -20,7 +20,7 @@
           sudo pacman -Syu
 
           # update neovim
-          nvim -c PackUpdate
+          nvim -c packupdate
         end
       '';
   };

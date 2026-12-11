@@ -110,7 +110,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "highlight yanks",
 	group = augroup,
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 

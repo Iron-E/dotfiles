@@ -209,7 +209,7 @@ local function config_heirline()
 				return vim.api.nvim_get_option_value("modified", {})
 			end,
 
-			update = "BufModifiedSet",
+			update = { "OptionSet", pattern = "modified" },
 			provider = " ",
 		},
 
