@@ -199,9 +199,8 @@ local opts = {
 		["<C-b>"] = { scroll_docs("up"), "fallback" },
 		["<C-f>"] = { scroll_docs("down"), "fallback" },
 
-		["<C-c>"] = { "show", "fallback" },
 		["<C-e>"] = { "cancel", "fallback" },
-		["<C-Space>"] = { "accept", "fallback" },
+		["<C-Space>"] = { "show", "accept", "fallback" },
 
 		["<C-n>"] = { "snippet_forward", "fallback" },
 		["<C-p>"] = { "snippet_backward", "fallback" },
