@@ -48,9 +48,9 @@ vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><C
 /_/  /_/\_,_/\__/_/  \___/___/
 --]]
 
-vim.keymap.set("n", "gm", "q", noremap)
+vim.keymap.set("n", "<Leader>q", "q", noremap)
 
-vim.keymap.set("n", "M", function()
+vim.keymap.set("n", "Q", function()
 	local reg = vim.fn.reg_recorded()
 	return reg == "" and "" or ("@" .. reg)
 end, {
@@ -58,7 +58,7 @@ end, {
 	expr = true,
 })
 
-vim.keymap.set("x", "M", function()
+vim.keymap.set("x", "Q", function()
 	if vim.fn.mode() == "V" then
 		return ":normal! @" .. vim.fn.reg_recorded() .. "<CR>"
 	end

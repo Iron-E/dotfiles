@@ -3,7 +3,7 @@
 require("mini.operators").setup({
 	evaluate = { prefix = "g=" },
 	exchange = { prefix = "gs" },
-	multiply = { prefix = "<Leader>p" },
+	multiply = { prefix = "gm" },
 	replace = { prefix = "gp" },
 	sort = { prefix = "go" },
 })
