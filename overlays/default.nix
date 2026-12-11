@@ -63,9 +63,11 @@ in
                   hash = "sha256-eV7Ur/mQdD7X5rk3MNDKn+If/b/e72tuX1P+AM25z6I=";
                 };
 
-                postInstall = (prevAttrs.postInstall or "") + ''
-                  ln -s org.neovim.nvim.desktop $out/share/applications/nvim.desktop
-                '';
+                postInstall =
+                  (prevAttrs.postInstall or "")
+                  + (final.lib.optionalString final.stdenv.hostPlatform.isLinux ''
+                    ln -s org.neovim.nvim.desktop $out/share/applications/nvim.desktop
+                  '');
               }
             )
       );
