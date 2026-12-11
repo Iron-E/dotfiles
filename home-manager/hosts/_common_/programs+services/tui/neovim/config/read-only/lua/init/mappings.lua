@@ -87,25 +87,12 @@ vim.api.nvim_set_keymap("n", "]m", "]C", noremap)
 vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 
 -- Toggle follow mode
-vim.api.nvim_set_keymap("n", "<Leader>m", "q=", noremap)
+vim.api.nvim_set_keymap("n", "<Esc>", "q=", noremap)
 vim.api.nvim_set_keymap("n", "q=", "<Nop>", noremap)
 
 -- Toggle cursors
 vim.api.nvim_set_keymap("n", "gQ", "<Nop>", noremap)
-vim.api.nvim_set_keymap("n", "gM", "", {
-	desc = "Toggle multicursors",
-	expr = true,
-	noremap = true,
-	callback = function()
-		local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
-		local is_active = #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) ~= 0
-		if is_active then
-			vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
-		else
-			return "gQ"
-		end
-	end,
-})
+vim.api.nvim_set_keymap("n", "<Leader>m", "<Cmd>ToggleMulticursor<CR>", noremap)
 
 --[[
    ____              _

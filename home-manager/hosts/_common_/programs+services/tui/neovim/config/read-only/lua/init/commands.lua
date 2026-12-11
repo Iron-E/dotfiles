@@ -112,6 +112,16 @@ vim.api.nvim_create_user_command(
 	no_opts
 )
 
+vim.api.nvim_create_user_command("ToggleMulticursor", function()
+	local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+	local is_active = #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) ~= 0
+	if is_active then
+		vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+	else
+		vim.api.nvim_command("normal! gQ")
+	end
+end, no_opts)
+
 do
 	--- @param pattern string
 	--- @param mode? 'previous'|'next'|'first'|'last'
