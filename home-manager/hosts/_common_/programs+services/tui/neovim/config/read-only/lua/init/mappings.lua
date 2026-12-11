@@ -36,8 +36,21 @@ vim.api.nvim_set_keymap("x", "<Leader>s", ":sort iu<CR>", no_opts)
 -- Enter exmode
 vim.api.nvim_set_keymap("n", "gQ", "<Cmd>exmode<CR>", noremap)
 
---- Replay last macro, nvim 0.13 changed this
-vim.keymap.set("n", "Q", function()
+--- Restore nvim 0.12 default
+vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", {
+	desc = ":help CTRL-L-default",
+})
+
+--[[
+   __  ___
+  /  |/  /__ ____________  ___
+ / /|_/ / _ `/ __/ __/ _ \(_-<
+/_/  /_/\_,_/\__/_/  \___/___/
+--]]
+
+vim.keymap.set("n", "gm", "q", noremap)
+
+vim.keymap.set("n", "M", function()
 	local reg = vim.fn.reg_recorded()
 	return reg == "" and "" or ("@" .. reg)
 end, {
@@ -45,7 +58,7 @@ end, {
 	expr = true,
 })
 
-vim.keymap.set("x", "Q", function()
+vim.keymap.set("x", "M", function()
 	if vim.fn.mode() == "V" then
 		return ":normal! @" .. vim.fn.reg_recorded() .. "<CR>"
 	end
@@ -63,31 +76,43 @@ end, {
 /_/  /_/\_,_/_/\__/_/\__/\_,_/_/ /___/\___/_/
 --]]
 
+-- Free the "q" namespace
+vim.api.nvim_set_keymap("n", "q", "<Nop>", noremap)
+
 -- Toggle cursor
-vim.api.nvim_set_keymap("n", "M", "Q", noremap)
-vim.api.nvim_set_keymap("v", "M", "Q", noremap)
+vim.api.nvim_set_keymap("n", "qq", "Q", noremap)
+vim.api.nvim_set_keymap("v", "qq", "Q", noremap)
 
 -- Set cursors across buffer
-vim.api.nvim_set_keymap("n", "gm", "zq", noremap)
+vim.api.nvim_set_keymap("n", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("n", "zq", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("v", "gm", "zq", noremap)
+vim.api.nvim_set_keymap("v", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
 
 -- Navigate cursors
-vim.api.nvim_set_keymap("n", "]m", "]C", noremap)
+vim.api.nvim_set_keymap("n", "qn", "]C", noremap)
 vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("n", "[m", "[C", noremap)
+vim.api.nvim_set_keymap("n", "qN", "[C", noremap)
 vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
 
 -- Toggle follow mode
-vim.api.nvim_set_keymap("n", "<Leader>m", "q=", noremap)
+vim.api.nvim_set_keymap("n", "qf", "q=", noremap)
 vim.api.nvim_set_keymap("n", "q=", "<Nop>", noremap)
 
--- Toggle cursors
-vim.api.nvim_set_keymap("n", "gM", "gQ", noremap)
+-- Clear cursors
+vim.api.nvim_set_keymap("n", "<Esc>", "", {
+	desc = "Clear cursors",
+	callback = function()
+		local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+		vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+	end,
+})
+
+-- Restore cursors
 vim.api.nvim_set_keymap("n", "gQ", "<Nop>", noremap)
+vim.api.nvim_set_keymap("n", "gq", "gQ", noremap)
 
 --[[
    ____              _

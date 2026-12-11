@@ -1,4 +1,4 @@
-vim.api.nvim_set_keymap("", "gq", "<Cmd>lua require('conform').format({ async = true })<CR>", {
+vim.api.nvim_set_keymap("", "gQ", "<Cmd>lua require('conform').format({ async = true })<CR>", {
 	desc = "Format buffer",
 })
 
