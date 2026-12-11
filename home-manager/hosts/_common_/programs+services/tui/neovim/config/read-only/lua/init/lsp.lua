@@ -139,6 +139,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			vim.api.nvim_buf_set_keymap(bufnr, "n", "<Leader>L", "", {
 				desc = "Toggle code lenses",
 				callback = function()
+					--- TODO: iterate over lsp clients in buffer, disable/enable each one
+
 					--- @type vim.lsp.capability.enable.Filter
 					local filter = { bufnr = bufnr }
 					vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled(filter), filter)
