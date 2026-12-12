@@ -76,8 +76,11 @@ end, {
 /_/  /_/\_,_/_/\__/_/\__/\_,_/_/ /___/\___/_/
 --]]
 
--- Free the "q" namespace
+-- Free the "q" namespace, but restore some
 vim.api.nvim_set_keymap("n", "q", "<Nop>", noremap)
+vim.api.nvim_set_keymap("n", "q:", "q:", noremap)
+vim.api.nvim_set_keymap("n", "q/", "q/", noremap)
+vim.api.nvim_set_keymap("n", "q?", "q?", noremap)
 
 -- Toggle cursor
 vim.api.nvim_set_keymap("n", "qq", "Q", noremap)
