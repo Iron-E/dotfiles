@@ -7,14 +7,18 @@ vim.g.loaded_iron_e_multicursor = true
 ---------------------------------------------------------
 
 for _, action in ipairs({ "add", "del" }) do
-	for direction, motion in pairs({ down = "j", up = "k" }) do
-		vim.api.nvim_set_keymap("n", "<Plug>(iron-e.multicursor." .. action .. "_" .. direction .. ")", "", {
-			callback = function()
-				require("plugins.multicursor").motion_set(action, motion)
-			end,
-		})
-	end
+	vim.api.nvim_set_keymap("n", "<Plug>(iron-e.multicursor.motion_" .. action .. ")", "", {
+		callback = function()
+			require("plugins.multicursor").motion_set(action)
+		end,
+	})
 end
+
+vim.api.nvim_set_keymap("n", "<Plug>(iron-e.multicursor.set_all)", "", {
+	callback = function()
+		require("plugins.multicursor").set_all()
+	end,
+})
 
 vim.api.nvim_set_keymap("n", "<Plug>(iron-e.multicursor.wrap_vertical)", "", {
 	callback = function()
