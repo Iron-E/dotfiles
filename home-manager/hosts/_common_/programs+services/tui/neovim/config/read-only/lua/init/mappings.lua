@@ -77,7 +77,7 @@ end, {
 --]]
 
 -- Free the "q" namespace, but restore some
-vim.api.nvim_set_keymap("n", "q", "<Nop>", noremap)
+vim.api.nvim_set_keymap("", "q", "<Nop>", noremap)
 vim.api.nvim_set_keymap("n", "q:", "q:", noremap)
 vim.api.nvim_set_keymap("n", "q/", "q/", noremap)
 vim.api.nvim_set_keymap("n", "q?", "q?", noremap)
@@ -86,12 +86,17 @@ vim.api.nvim_set_keymap("n", "q?", "q?", noremap)
 vim.api.nvim_set_keymap("n", "qq", "Q", noremap)
 vim.api.nvim_set_keymap("v", "qq", "Q", noremap)
 
--- Set cursors across buffer
+-- Set cursors
 vim.api.nvim_set_keymap("n", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("n", "zq", "<Nop>", noremap)
 
 vim.api.nvim_set_keymap("v", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
+
+vim.api.nvim_set_keymap("n", "qj", "<Plug>(iron-e.multicursor.add_down)", noremap)
+vim.api.nvim_set_keymap("n", "qk", "<Plug>(iron-e.multicursor.add_up)", noremap)
+vim.api.nvim_set_keymap("n", "qJ", "<Plug>(iron-e.multicursor.del_down)", noremap)
+vim.api.nvim_set_keymap("n", "qK", "<Plug>(iron-e.multicursor.del_up)", noremap)
 
 -- Navigate cursors
 vim.api.nvim_set_keymap("n", "qn", "]C", noremap)
@@ -99,6 +104,8 @@ vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 
 vim.api.nvim_set_keymap("n", "qN", "[C", noremap)
 vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
+
+vim.api.nvim_set_keymap("n", "qo", "<Plug>(iron-e.multicursor.wrap_vertical)", noremap)
 
 -- Toggle follow mode
 vim.api.nvim_set_keymap("n", "qf", "q=", noremap)
