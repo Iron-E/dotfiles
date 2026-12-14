@@ -106,52 +106,43 @@ local function get_ctx()
 	return win, buf
 end
 
----Hack to ensure the next cmdatom event is always for the key pressed after a mapping.
----Should be unnecessary after v:motion is added.
----@param buf any
----@param desc any
----@param cb any
-local function register_cmdatom(buf, desc, cb)
-	local ignored_mapping = false
-
-	--- @param ev vim.api.keyset.create_autocmd.callback_args
-	local function real_cb(ev)
-		local data = ev.data --- @type vim.event.cmdatom.data
-		if data.lhs == "\27" then -- cut early if user presses esc
-			return true
-		elseif data.type == "mapping" and not ignored_mapping then -- ignore the mapping that the user used to invoke this fn
-			ignored_mapping = true
-			return
-		end
-
-		local motion = data.moved or ev.match == "motion"
-		if motion and not data.changed then
-			local ok, err = pcall(cb, ev)
-			if not ok then
-				vim.notify(err, vim.log.levels.ERROR, {})
-			end
-		end
-
-		return true
-	end
-
+--- HACK: until https://github.com/neovim/neovim/issues/19426
+---@param cb fun(ev: vim.api.keyset.create_autocmd.callback_args, data: vim.event.cmdatom.data)
+local function oneshot_cmdatom(cb)
+	local doit = false
 	vim.api.nvim_create_autocmd("CmdAtom", {
-		group = augroup,
-		desc = desc,
-		buffer = buf,
-		callback = real_cb,
+		once = true,
+		pattern = { "operator" },
+		callback = function(ev)
+			if doit == false then
+				return
+			end
+
+			local data = ev.data --- @type vim.event.cmdatom.data
+			data.lhs = data.lhs:sub(3)
+			if data.keys then
+				data.keys = data.keys:sub(3)
+				if data.keys:sub(1, 2) == string.char(128, 253) then -- don't verbatim replay <80><fd> keys
+					data.keys = nil
+				end
+			end
+
+			cb(ev, data)
+		end,
 	})
+
+	vim.api.nvim_set_option_value("operatorfunc", function()
+		doit = true
+	end)
 end
 
 ---@class iron-e.Multicursor
 local Multicursor = {}
 
---- TODO: custom operator???
 ---@param action 'add'|'del'
 Multicursor.motion_set = function(action)
 	local win, buf = get_ctx()
 	local count = vim.api.nvim_get_vvar("count1")
-	vim.notify(vim.inspect({ count = count }), vim.log.levels.INFO)
 
 	local action_fn
 	if action == "add" then
@@ -163,26 +154,10 @@ Multicursor.motion_set = function(action)
 		end
 	end
 
-	local pos_before, truncated_before = getcurpos(win, buf)
-
-	register_cmdatom(buf, "Determine motion", function(ev)
-		local data = ev.data --- @type vim.event.cmdatom.data
+	oneshot_cmdatom(function(_, data)
 		with_follow(false, function()
 			local pos, truncated = getcurpos(win, buf)
-
-			-- Step 1. we just moved due to the motion that the user pressed, so we have to determine
-			--         whether we have to add anything to where they came from or where we are
-			local had_mark = Cursor.exists_at(pos_before)
-			if not truncated_before then
-				if had_mark and not truncated then
-					action_fn(pos)
-				else
-					action_fn(pos_before)
-				end
-			end
-
-			--- Step 2. repeat step 1 N times
-			for _ = 2, count do
+			for _ = 1, count do
 				local has_mark = Cursor.exists_at(pos)
 				if has_mark then -- add a mark where we move
 					replay(data)
@@ -237,8 +212,7 @@ function Multicursor.set_all()
 	local win, buf = get_ctx()
 	local view = vim.fn.winsaveview()
 
-	register_cmdatom(buf, "Determine action", function(ev)
-		local data = ev.data --- @type vim.event.cmdatom.data
+	oneshot_cmdatom(function(ev, data)
 		-- A naive approach is to simply move the cursor to the top of the buffer,
 		-- and then replay the motion. This will produce unexpected results for e.g. `*`,
 		-- since the word that the cursor is on at (1,0) is different than before.

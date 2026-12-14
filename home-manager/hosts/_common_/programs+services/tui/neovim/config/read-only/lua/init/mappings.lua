@@ -76,6 +76,8 @@ end, {
 /_/  /_/\_,_/_/\__/_/\__/\_,_/_/ /___/\___/_/
 --]]
 
+-- NOTE: all the g@ in this section can go away once oneshot_cmdatom is gone
+
 -- Free the "q" namespace, but restore some
 vim.api.nvim_set_keymap("", "q", "<Nop>", noremap)
 vim.api.nvim_set_keymap("n", "q:", "q:", noremap)
@@ -87,15 +89,15 @@ vim.api.nvim_set_keymap("n", "qq", "Q", noremap)
 vim.api.nvim_set_keymap("v", "qq", "Q", noremap)
 
 -- Set cursors
-vim.api.nvim_set_keymap("n", "qg", "<Plug>(iron-e.multicursor.set_all)", noremap)
+vim.api.nvim_set_keymap("n", "qg", [[<Cmd>lua require("plugins.multicursor").set_all()<CR>g@]], noremap)
 vim.api.nvim_set_keymap("n", "qG", "zq", noremap)
 vim.api.nvim_set_keymap("n", "zq", "<Nop>", noremap)
 
 vim.api.nvim_set_keymap("v", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("n", "qm", "<Plug>(iron-e.multicursor.motion_add)", noremap)
-vim.api.nvim_set_keymap("n", "qM", "<Plug>(iron-e.multicursor.motion_del)", noremap)
+vim.api.nvim_set_keymap("n", "qm", [[<Cmd>lua require("plugins.multicursor").motion_set("add")<CR>g@]], noremap)
+vim.api.nvim_set_keymap("n", "qM", [[<Cmd>lua require("plugins.multicursor").motion_set("del")<CR>g@]], noremap)
 
 vim.api.nvim_set_keymap("n", "qj", "qmj", no_opts)
 vim.api.nvim_set_keymap("n", "qk", "qmk", no_opts)
@@ -109,7 +111,7 @@ vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 vim.api.nvim_set_keymap("n", "qN", "[C", noremap)
 vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("n", "qo", "<Plug>(iron-e.multicursor.wrap_vertical)", noremap)
+vim.api.nvim_set_keymap("n", "qo", [[<Cmd>lua require("plugins.multicursor").wrap_vertical()<CR>g@]], noremap)
 
 -- Toggle follow mode
 vim.api.nvim_set_keymap("n", "qf", "q=", noremap)
@@ -296,6 +298,9 @@ do
 			end,
 		})
 	end
+
+	-- vim.api.nvim_create_autocmd("CmdAtom", {
+	-- })
 
 	vim.api.nvim_set_keymap("n", "<", "", {
 		desc = "Wrap built-in '<' to restore cursor position",
