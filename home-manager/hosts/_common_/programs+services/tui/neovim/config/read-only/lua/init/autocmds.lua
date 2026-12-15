@@ -138,51 +138,18 @@ vim.api.nvim_create_autocmd("CmdAtom", {
 	end,
 })
 
--- NOTE: this only works for regular operators, custom operators require the hack below
 vim.api.nvim_create_autocmd("CmdAtom", {
 	desc = "Restore cursor after yank",
 	group = augroup,
-	pattern = "operator",
+	-- HACK: custom operators detected as excmd per https://github.com/neovim/neovim/issues/8544#issuecomment-7741766275
+	pattern = { "operator", "excmd" },
 	callback = function(ev)
 		local data = ev.data --- @type vim.event.cmdatom.data
-		if data.operator == "y" and data.moved then
+		if data.moved and (data.operator == "y" or (data.type == "excmd" and data.lhs:sub(1, 1) == "y")) then
 			vim.api.nvim_win_set_cursor(ev.win, data.pos)
 		end
 	end,
 })
-
-do -- HACK: can be a CmdAtom:visual event after https://github.com/neovim/neovim/issues/8544#issuecomment-7741766275
-	local last_view --- @type vim.fn.winsaveview.ret|nil
-	local last_win --- @type integer|nil
-
-	local pattern = "[vV\22]"
-	vim.api.nvim_create_autocmd("ModeChanged", {
-		desc = "Save cursor position when entering visual mode",
-		group = augroup,
-		pattern = "n:" .. pattern,
-		callback = function(ev)
-			last_win = ev.win
-			last_view = vim.api.nvim_win_call(last_win, vim.fn.winsaveview)
-		end,
-	})
-
-	vim.api.nvim_create_autocmd("ModeChanged", {
-		desc = "Restore cursor position when leaving visual mode",
-		group = augroup,
-		pattern = pattern .. ":n",
-		callback = function(ev)
-			if last_view ~= nil and ev.win == last_win then
-				--- @cast last_win -nil
-				vim.api.nvim_win_call(last_win, function()
-					vim.fn.winrestview(last_view)
-				end)
-
-				last_view = nil
-				last_win = nil
-			end
-		end,
-	})
-end
 
 vim.api.nvim_create_autocmd({ "FocusGained", "VimResume" }, {
 	desc = "Check for external changes to file",
