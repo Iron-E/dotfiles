@@ -100,6 +100,36 @@ vim.api.nvim_create_autocmd("CursorHold", {
 	end,
 })
 
+vim.api.nvim_create_autocmd("CmdAtom", {
+	desc = "Restore cursor after indent :D",
+	pattern = "operator",
+	callback = function(ev)
+		local buf = ev.buf
+		local data = ev.data --- @type vim.event.cmdatom.data
+
+		-- move the cursor by the amount of the offset
+		-- the offset amount depends on whether tabs are used
+		local offset = 1
+		local opts = { buf = buf } --- @type vim.api.keyset.option
+		if vim.api.nvim_get_option_value("expandtab", opts) then
+			offset = vim.api.nvim_get_option_value("shiftwidth", opts)
+			if offset == 0 then -- the 'shiftwidth' option equals tabstop when 0
+				offset = vim.api.nvim_get_option_value("tabstop", opts)
+			end
+		end
+
+		local cursor = data.pos --- @cast cursor -nil
+		if data.operator == "<" then -- de-indent
+			cursor[2] = math.max(0, cursor[2] - offset)
+		else -- indent
+			cursor[2] = cursor[2] + offset
+		end
+
+		-- offset cursor
+		vim.api.nvim_win_set_cursor(ev.win, cursor)
+	end,
+})
+
 vim.api.nvim_create_autocmd({ "FocusGained", "VimResume" }, {
 	desc = "Check for external changes to file",
 	group = augroup,
