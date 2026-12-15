@@ -73,6 +73,62 @@ end, {
 	expr = true,
 })
 
+do -- repeat any motion!!
+	local mapping_lhs = "<Enter>"
+
+	local last ---@type vim.event.cmdatom.data?
+	vim.api.nvim_create_autocmd("CmdAtom", {
+		callback = function(ev)
+			-- Skip edits, and the "," mapping itself.
+			local motion = ev.data.moved or ev.match == "motion"
+			if motion and not (ev.data.changed or ev.data.lhs == mapping_lhs) then
+				last = ev.data
+			end
+		end,
+	})
+
+	vim.api.nvim_set_keymap("n", mapping_lhs, "", {
+		callback = function()
+			local count = vim.api.nvim_get_vvar("count1")
+			vim.schedule(function() -- CmdAtom is deferred
+				if last then
+					for _ = 1, count do
+						require("plugins.multicursor").replay(last, false)
+					end
+				end
+			end)
+		end,
+	})
+
+	vim.api.nvim_set_keymap("o", mapping_lhs, "", {
+		expr = true,
+		callback = function()
+			-- CmdAtom is deferred; schedule the replay, in case "," follows a motion.
+			vim.schedule(function()
+				if not last then
+					return
+				end
+
+				local operator = vim.keycode(vim.api.nvim_get_vvar("operator"))
+				local prevcount = vim.api.nvim_get_vvar("prevcount")
+				if prevcount > 0 then
+					operator = prevcount .. operator
+				end
+
+				local register = vim.api.nvim_get_vvar("register")
+				if register ~= '"' then
+					operator = '"' .. register .. operator
+				end
+
+				vim.api.nvim_feedkeys(operator, "n", false)
+				require("plugins.multicursor").replay(last, false)
+			end)
+
+			return "<Nop>"
+		end,
+	})
+end
+
 --[[
    __  ___     ____  _
   /  |/  /_ __/ / /_(_)_____ _________ ___  ____

@@ -42,20 +42,6 @@ local function normal(keys, flush)
 	vim.api.nvim_feedkeys(k, mode, false)
 end
 
----@param data {keys: string}|{lhs: string}
-local function replay(data, flush)
-	local keys, mode = data.keys, "n"
-	if data.keys == nil then
-		keys, mode = data.lhs, "m"
-	end
-
-	if flush ~= false then
-		mode = mode .. "x"
-	end
-
-	vim.api.nvim_feedkeys(keys, mode, false)
-end
-
 ---@class iron-e.multicursor.Cursor
 local Cursor = {}
 
@@ -111,8 +97,9 @@ end
 local function oneshot_cmdatom(cb)
 	local doit = false
 	vim.api.nvim_create_autocmd("CmdAtom", {
-		once = true,
+		group = augroup,
 		pattern = { "operator" },
+		once = true,
 		callback = function(ev)
 			if doit == false then
 				return
@@ -139,9 +126,22 @@ end
 ---@class iron-e.Multicursor
 local Multicursor = {}
 
+---@param data {keys: string}|{lhs: string}
+function Multicursor.replay(data, flush)
+	local keys, mode = data.keys, "n"
+	if data.keys == nil then
+		keys, mode = data.lhs, "m"
+	end
+
+	if flush ~= false then
+		mode = mode .. "x"
+	end
+
+	vim.api.nvim_feedkeys(keys, mode, false)
+end
+
 ---@param action 'add'|'del'
 Multicursor.motion_set = function(action)
-	local win, buf = get_ctx()
 	local count = vim.api.nvim_get_vvar("count1")
 
 	local action_fn
@@ -154,13 +154,15 @@ Multicursor.motion_set = function(action)
 		end
 	end
 
-	oneshot_cmdatom(function(_, data)
+	oneshot_cmdatom(function(ev, data)
+		local win, buf = ev.win, ev.buf
+
 		with_follow(false, function()
 			local pos, truncated = getcurpos(win, buf)
 			for _ = 1, count do
 				local has_mark = Cursor.exists_at(pos)
 				if has_mark then -- add a mark where we move
-					replay(data)
+					Multicursor.replay(data)
 					pos, truncated = getcurpos(win, buf)
 
 					if not truncated then
@@ -171,7 +173,7 @@ Multicursor.motion_set = function(action)
 						action_fn(pos)
 					end
 
-					replay(data)
+					Multicursor.replay(data)
 					pos, truncated = getcurpos(win, buf)
 				end
 			end
@@ -209,10 +211,11 @@ function Multicursor.wrap_vertical()
 end
 
 function Multicursor.set_all()
-	local win, buf = get_ctx()
 	local view = vim.fn.winsaveview()
 
 	oneshot_cmdatom(function(ev, data)
+		local win, buf = ev.win, ev.buf
+
 		-- A naive approach is to simply move the cursor to the top of the buffer,
 		-- and then replay the motion. This will produce unexpected results for e.g. `*`,
 		-- since the word that the cursor is on at (1,0) is different than before.
@@ -226,7 +229,7 @@ function Multicursor.set_all()
 		vim.api.nvim_win_set_cursor(win, { 1, view.col })
 
 		normal("zq", false)
-		replay(data)
+		Multicursor.replay(data)
 
 		Cursor.del_in(vim.range(buf, 0, 0, 0, -1))
 		vim.api.nvim_buf_set_lines(buf, 0, 1, true, "")
