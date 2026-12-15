@@ -138,9 +138,20 @@ vim.api.nvim_create_autocmd("CmdAtom", {
 	end,
 })
 
--- HACK: can be a single cmdatom event after https://github.com/neovim/neovim/issues/8544#issuecomment-7741766275
---       is fixed
-do
+-- NOTE: this only works for regular operators, custom operators require the hack below
+vim.api.nvim_create_autocmd("CmdAtom", {
+	desc = "Restore cursor after yank",
+	group = augroup,
+	pattern = "operator",
+	callback = function(ev)
+		local data = ev.data --- @type vim.event.cmdatom.data
+		if data.operator == "y" and data.moved then
+			vim.api.nvim_win_set_cursor(ev.win, data.pos)
+		end
+	end,
+})
+
+do -- HACK: can be a CmdAtom:visual event after https://github.com/neovim/neovim/issues/8544#issuecomment-7741766275
 	local last_view --- @type vim.fn.winsaveview.ret|nil
 	local last_win --- @type integer|nil
 
