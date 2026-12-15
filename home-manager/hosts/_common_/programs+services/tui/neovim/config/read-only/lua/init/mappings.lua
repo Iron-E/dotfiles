@@ -26,6 +26,10 @@ vim.api.nvim_set_keymap("s", "<Tab>", "<Tab>", noremap)
 
 vim.api.nvim_set_keymap("i", "<C-S-i>", "<Cmd>!zcw fzu<CR>", noremap)
 
+-- g, and g; should work like , and ;
+vim.api.nvim_set_keymap("n", "g,", "g;", noremap)
+vim.api.nvim_set_keymap("n", "g;", "g,", noremap)
+
 -- Make `p` in visual mode not overwrite the unnamed register by default. `P` now does that.
 vim.api.nvim_set_keymap("x", "p", "P", noremap)
 vim.api.nvim_set_keymap("x", "P", "p", noremap)
