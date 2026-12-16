@@ -41,9 +41,12 @@ vim.api.nvim_set_keymap("x", "<Leader>s", ":sort iu<CR>", no_opts)
 vim.api.nvim_set_keymap("n", "gQ", "<Cmd>exmode<CR>", noremap)
 
 --- Restore nvim 0.12 default
-vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", {
+vim.api.nvim_set_keymap("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", {
 	desc = ":help CTRL-L-default",
+	noremap = true,
 })
+
+vim.api.nvim_set_keymap("n", "<C-i>", "<Tab>", noremap)
 
 --[[
    __  ___
@@ -52,81 +55,125 @@ vim.keymap.set("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><C
 /_/  /_/\_,_/\__/_/  \___/___/
 --]]
 
-vim.keymap.set("n", "<Leader>q", "q", noremap)
+vim.api.nvim_set_keymap("n", "<Leader>q", "q", noremap)
 
-vim.keymap.set("n", "Q", function()
-	local reg = vim.fn.reg_recorded()
-	return reg == "" and "" or ("@" .. reg)
-end, {
+vim.api.nvim_set_keymap("n", "Q", "", {
 	desc = "Replay last macro",
 	expr = true,
+	callback = function()
+		local reg = vim.fn.reg_recorded()
+		return reg == "" and "" or ("@" .. reg)
+	end,
 })
 
-vim.keymap.set("x", "Q", function()
-	if vim.fn.mode() == "V" then
-		return ":normal! @" .. vim.fn.reg_recorded() .. "<CR>"
-	end
-	return "Q"
-end, {
+vim.api.nvim_set_keymap("x", "Q", "", {
 	desc = "Replay last macro",
 	silent = true,
 	expr = true,
+	callback = function()
+		if vim.fn.mode() == "V" then
+			return ":normal! @" .. vim.fn.reg_recorded() .. "<CR>"
+		end
+		return "Q"
+	end,
 })
 
-do -- repeat any motion!!
-	local mapping_lhs = "<Enter>"
-
-	local last ---@type vim.event.cmdatom.data?
-	vim.api.nvim_create_autocmd("CmdAtom", {
-		callback = function(ev)
-			-- Skip edits, and the "," mapping itself.
-			local motion = ev.data.moved or ev.match == "motion"
-			if motion and not (ev.data.changed or ev.data.lhs == mapping_lhs) then
-				last = ev.data
-			end
-		end,
-	})
-
-	vim.api.nvim_set_keymap("n", mapping_lhs, "", {
-		callback = function()
-			local count = vim.api.nvim_get_vvar("count1")
-			vim.schedule(function() -- CmdAtom is deferred
-				if last then
-					for _ = 1, count do
-						require("plugins.multicursor").replay(last, false)
-					end
+do
+	---@param last vim.event.cmdatom.data?
+	local function replay_count(last)
+		local count = vim.api.nvim_get_vvar("count1")
+		vim.schedule(function() -- CmdAtom is deferred
+			if last then
+				for _ = 1, count do
+					require("plugins.multicursor").replay(last, false)
 				end
-			end)
-		end,
-	})
+			end
+		end)
+	end
 
-	vim.api.nvim_set_keymap("o", mapping_lhs, "", {
-		expr = true,
-		callback = function()
-			-- CmdAtom is deferred; schedule the replay, in case "," follows a motion.
-			vim.schedule(function()
-				if not last then
+	do
+		local keybind = "<C-.>"
+		local keycode = vim.api.nvim_replace_termcodes(keybind, true, true, true)
+
+		local last --- @type vim.event.cmdatom.data?
+		vim.api.nvim_create_autocmd("CmdAtom", {
+			pattern = { "excmd", "mapping", "normal", "operator", "visual" },
+			callback = function(ev)
+				-- Skip this mapping itself, and cmdwin edits.
+				local data = ev.data ---@type vim.event.cmdatom.data
+				local undoseq = data.undoseq or 0
+				local maxseq = vim.b[ev.buf].maxseq or 0
+				local is_redo_or_undo = data.changed and undoseq <= maxseq
+				vim.api.nvim_buf_set_var(0, "maxseq", math.max(maxseq, undoseq))
+
+				if
+					data.changed
+					or is_redo_or_undo
+					or data.lhs == keycode
+					or data.lhs == "."
+					or vim.fn.getcmdwintype() ~= ""
+				then
 					return
 				end
 
-				local operator = vim.keycode(vim.api.nvim_get_vvar("operator"))
-				local prevcount = vim.api.nvim_get_vvar("prevcount")
-				if prevcount > 0 then
-					operator = prevcount .. operator
+				last = data
+			end,
+		})
+
+		vim.api.nvim_set_keymap("n", keybind, "", {
+			callback = function()
+				replay_count(last)
+			end,
+		})
+	end
+
+	do -- repeat any motion!!
+		local mapping_lhs = "<Tab>"
+
+		local last ---@type vim.event.cmdatom.data?
+		vim.api.nvim_create_autocmd("CmdAtom", {
+			callback = function(ev)
+				local motion = ev.data.moved or ev.match == "motion"
+				if motion and not (ev.data.changed or ev.data.lhs == mapping_lhs) then
+					last = ev.data
 				end
+			end,
+		})
 
-				local register = vim.api.nvim_get_vvar("register")
-				if register ~= '"' then
-					operator = '"' .. register .. operator
-				end
+		vim.api.nvim_set_keymap("n", mapping_lhs, "", {
+			callback = function()
+				replay_count(last)
+			end,
+		})
 
-				vim.api.nvim_feedkeys(operator, "n", false)
-				require("plugins.multicursor").replay(last, false)
-			end)
+		vim.api.nvim_set_keymap("o", mapping_lhs, "", {
+			expr = true,
+			callback = function()
+				-- CmdAtom is deferred; schedule the replay, in case "," follows a motion.
+				vim.schedule(function()
+					if not last then
+						return
+					end
 
-			return "<Nop>"
-		end,
-	})
+					local operator = vim.keycode(vim.api.nvim_get_vvar("operator"))
+					local prevcount = vim.api.nvim_get_vvar("prevcount")
+					if prevcount > 0 then
+						operator = prevcount .. operator
+					end
+
+					local register = vim.api.nvim_get_vvar("register")
+					if register ~= '"' then
+						operator = '"' .. register .. operator
+					end
+
+					vim.api.nvim_feedkeys(operator, "n", false)
+					require("plugins.multicursor").replay(last, false)
+				end)
+
+				return "<Nop>"
+			end,
+		})
+	end
 end
 
 --[[
@@ -292,9 +339,14 @@ do
 	vim.api.nvim_set_keymap("n", "<Leader>zz", "zz" .. center, noremap)
 end
 
--- Conflict markers
+--[[
+   __  ___     __  _
+  /  |/  /__  / /_(_)__  ___  ___
+ / /|_/ / _ \/ __/ / _ \/ _ \(_-<
+/_/  /_/\___/\__/_/\___/_//_/___/
+--]]
 
-do
+do -- Conflict markers
 	local pattern = [[\v^[<|>]{7}\s.*$]]
 
 	local modes = { "n", "x", "o" }
@@ -307,3 +359,26 @@ do
 	vim.keymap.set(modes, "<A-w>x", "<Cmd>Jqflist " .. pattern .. "<CR>")
 	vim.keymap.set(modes, "<A-w><A-x>", "<Cmd>Jloclist " .. pattern .. "<CR>")
 end
+
+do
+	---@param prefix string
+	---@return fun()
+	local function impl(prefix)
+		return function()
+			local count = vim.v.count
+			local expr = (count > 0 and tostring(count + 1) or "") .. "$"
+			vim.api.nvim_feedkeys(prefix .. expr, "ntx", false)
+		end
+	end
+
+	local desc = "Like $, but the v:count works like other motions"
+	for _, mode in ipairs({ "n", "v" }) do
+		vim.api.nvim_set_keymap(mode, "$", "", { desc = desc, callback = impl("") })
+	end
+
+	vim.api.nvim_set_keymap("o", "$", "", { desc = desc, callback = impl("v") })
+end
+
+--[[
+a
+--]]
