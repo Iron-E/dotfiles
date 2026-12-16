@@ -364,3 +364,12 @@ vim.api.nvim_set_keymap("o", "$", [[v:count == 0 ? "$" : "\<S-v>j"]], { expr = t
 for _, mode in ipairs({ "n", "v" }) do
 	vim.api.nvim_set_keymap(mode, "$", [[v:count == 0 ? "$" : "j$"]], { expr = true, noremap = true })
 end
+
+--[[
+ ______              _           __
+/_  __/__ ______ _  (_)__  ___ _/ /
+ / / / -_) __/  ' \/ / _ \/ _ `/ /
+/_/  \__/_/ /_/_/_/_/_//_/\_,_/_/
+--]]
+
+vim.api.nvim_set_keymap("t", "<C-Esc>", "<C-Bslash><C-n>", noremap)
