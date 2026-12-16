@@ -193,14 +193,14 @@ vim.api.nvim_set_keymap("n", "q?", "q?", noremap)
 
 -- Toggle cursor
 vim.api.nvim_set_keymap("n", "qq", "Q", noremap)
-vim.api.nvim_set_keymap("v", "qq", "Q", noremap)
+vim.api.nvim_set_keymap("x", "qq", "Q", noremap)
 
 -- Set cursors
 vim.api.nvim_set_keymap("n", "qg", [[<Cmd>lua require("plugins.multicursor").set_all()<CR>g@]], noremap)
 vim.api.nvim_set_keymap("n", "qG", "zq", noremap)
 vim.api.nvim_set_keymap("n", "zq", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("v", "qg", "zq", noremap)
+vim.api.nvim_set_keymap("x", "qg", "zq", noremap)
 vim.api.nvim_set_keymap("v", "zq", "<Nop>", noremap)
 
 vim.api.nvim_set_keymap("n", "qm", [[<Cmd>lua require("plugins.multicursor").motion_set("add")<CR>g@]], noremap)
@@ -346,24 +346,32 @@ end
 /_/  /_/\___/\__/_/\___/_//_/___/
 --]]
 
+local nxo = { "n", "x", "o" }
+
 do -- Conflict markers
 	local pattern = [[\v^[<|>]{7}\s.*$]]
 
-	local modes = { "n", "x", "o" }
+	for _, mode in ipairs(nxo) do
+		vim.api.nvim_set_keymap(mode, "[X", "<Cmd>Jfirst " .. pattern .. "<CR>")
+		vim.api.nvim_set_keymap(mode, "[x", "<Cmd>Jprevious " .. pattern .. "<CR>")
+		vim.api.nvim_set_keymap(mode, "]x", "<Cmd>Jnext " .. pattern .. "<CR>")
+		vim.api.nvim_set_keymap(mode, "]X", "<Cmd>Jlast " .. pattern .. "<CR>")
 
-	vim.keymap.set(modes, "[X", "<Cmd>Jfirst " .. pattern .. "<CR>")
-	vim.keymap.set(modes, "[x", "<Cmd>Jprevious " .. pattern .. "<CR>")
-	vim.keymap.set(modes, "]x", "<Cmd>Jnext " .. pattern .. "<CR>")
-	vim.keymap.set(modes, "]X", "<Cmd>Jlast " .. pattern .. "<CR>")
-
-	vim.keymap.set(modes, "<A-w>x", "<Cmd>Jqflist " .. pattern .. "<CR>")
-	vim.keymap.set(modes, "<A-w><A-x>", "<Cmd>Jloclist " .. pattern .. "<CR>")
+		vim.api.nvim_set_keymap(mode, "<A-w>x", "<Cmd>Jqflist " .. pattern .. "<CR>")
+		vim.api.nvim_set_keymap(mode, "<A-w><A-x>", "<Cmd>Jloclist " .. pattern .. "<CR>")
+	end
 end
 
-vim.api.nvim_set_keymap("o", "$", [[v:count == 0 ? "$" : "\<S-v>j"]], { expr = true, noremap = true })
-for _, mode in ipairs({ "n", "v" }) do
+do
+	local rhs = [[v:count == 0 ? "$" : "\<Esc>" . v:operator . (v:count + 1) . "$"]]
+	vim.api.nvim_set_keymap("o", "$", rhs, { expr = true, noremap = true })
+end
+
+for _, mode in ipairs({ "n", "x" }) do
 	vim.api.nvim_set_keymap(mode, "$", [[v:count == 0 ? "$" : "j$"]], { expr = true, noremap = true })
 end
+
+vim.api.nvim_set_keymap("", "_", [[v:count == 0 ? "_" : "+"]], { expr = true, noremap = true })
 
 --[[
  ______              _           __
