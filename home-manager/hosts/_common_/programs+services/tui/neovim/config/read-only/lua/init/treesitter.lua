@@ -125,3 +125,34 @@ vim.api.nvim_create_autocmd("FileType", {
 		})
 	end),
 })
+
+--- Monkey-patch vim.treesitter.get_node_text to tolerate stale node ranges.
+---
+--- Query predicates (#match?, #any-of?, #contains?, ...) resolve node text
+--- against the *current* buffer while iterating the *last parsed* tree. When
+--- the buffer shrinks between that parse and the highlighter's on_line
+--- callback (rapid edits like `dvip`, undo, a formatter rewriting the buffer),
+--- a node range can point past the buffer end and nvim_buf_get_text raises
+--- "Index out of bounds", aborting the decoration provider with a
+--- press-ENTER prompt.
+---
+--- Fix: return "" for that one lookup. The predicate simply fails to match and
+--- the region is highlighted correctly on the next parse. Other errors are
+--- re-raised unchanged.
+--- Upstream bug (open as of 0.12.4):
+--- https://github.com/neovim/neovim/issues/38303
+do
+	local orig = vim.treesitter.get_node_text
+
+	---@diagnostic disable-next-line: duplicate-set-field
+	function vim.treesitter.get_node_text(node, source, opts)
+		local ok, text = pcall(orig, node, source, opts)
+		if ok then
+			return text
+		end
+		if type(text) == "string" and text:find("Index out of bounds", 1, true) then
+			return ""
+		end
+		error(text, 0)
+	end
+end
