@@ -360,25 +360,7 @@ do -- Conflict markers
 	vim.keymap.set(modes, "<A-w><A-x>", "<Cmd>Jloclist " .. pattern .. "<CR>")
 end
 
-do
-	---@param prefix string
-	---@return fun()
-	local function impl(prefix)
-		return function()
-			local count = vim.v.count
-			local expr = (count > 0 and tostring(count + 1) or "") .. "$"
-			vim.api.nvim_feedkeys(prefix .. expr, "ntx", false)
-		end
-	end
-
-	local desc = "Like $, but the v:count works like other motions"
-	for _, mode in ipairs({ "n", "v" }) do
-		vim.api.nvim_set_keymap(mode, "$", "", { desc = desc, callback = impl("") })
-	end
-
-	vim.api.nvim_set_keymap("o", "$", "", { desc = desc, callback = impl("v") })
+vim.api.nvim_set_keymap("o", "$", [[v:count == 0 ? "$" : "\<S-v>j"]], { expr = true, noremap = true })
+for _, mode in ipairs({ "n", "v" }) do
+	vim.api.nvim_set_keymap(mode, "$", [[v:count == 0 ? "$" : "j$"]], { expr = true, noremap = true })
 end
-
---[[
-a
---]]
