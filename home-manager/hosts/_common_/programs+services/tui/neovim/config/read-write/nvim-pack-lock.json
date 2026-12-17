@@ -41,6 +41,11 @@
       "rev": "84a4987ff36798c2fc1169cbaff67960aed9776f",
       "src": "https://github.com/NMAC427/guess-indent.nvim"
     },
+    "guh.nvim": {
+      "rev": "7a6f3cecf365524375d684e0e1431f1347925988",
+      "src": "https://github.com/artem-nefedov/guh.nvim",
+      "version": "'7a6f3cecf365524375d684e0e1431f1347925988'"
+    },
     "heirline.nvim": {
       "rev": "fae936abb5e0345b85c3a03ecf38525b0828b992",
       "src": "https://github.com/rebelot/heirline.nvim"

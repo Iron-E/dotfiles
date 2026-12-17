@@ -158,5 +158,6 @@ vim.pack.add({
 
 vim.pack.add({
 	"https://github.com/wintermute-cell/gitignore.nvim", -- deps: fzf-lua
-	"https://github.com/pwntester/octo.nvim", -- deps: plenary, fzf-lua, mini.icons
+	-- Switch back to upstream justinmk repo after https://github.com/justinmk/guh.nvim/issues/91
+	{ src = "https://github.com/artem-nefedov/guh.nvim", version = "7a6f3cecf365524375d684e0e1431f1347925988" },
 }, async_load_if_not_manpage)

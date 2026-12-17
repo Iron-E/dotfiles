@@ -64,6 +64,10 @@
 		],
 		"prefix": "lazy-opts"
 	},
+	"notify": {
+		"body": "vim.notify(${1:}, vim.log.levels.${2:INFO})",
+		"prefix": "notify"
+	},
 	"slog": {
 		"body": [
 			"vim.notify(",
