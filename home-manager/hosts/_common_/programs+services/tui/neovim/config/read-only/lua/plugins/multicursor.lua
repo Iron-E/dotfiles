@@ -114,6 +114,8 @@ local function oneshot_cmdatom(cb)
 				end
 			end
 
+			-- Some operator motions are not swallowed by the operatorfunc (e.g. "k")
+			vim.api.nvim_win_set_cursor(ev.win, data.pos)
 			cb(ev, data)
 		end,
 	})
