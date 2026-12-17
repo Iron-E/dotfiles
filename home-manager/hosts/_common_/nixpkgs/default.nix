@@ -7,7 +7,9 @@ in
 
   nixpkgs =
     outputs.lib.config.nixpkgs # <- to prevent bad formatting
-      [ ] # <- overlays from inputs (e.g. `(with inputs; [ my-overlay ])`)
+      [
+        { overlays.default = inputs.mise.overlay; }
+      ] # <- overlays from inputs (e.g. `(with inputs; [ my-overlay ])`)
       (with outputs.overlays; [
         additions
         modifications
