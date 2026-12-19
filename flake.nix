@@ -24,11 +24,6 @@
 
     # overlays
 
-    mise = {
-      url = "github:jdx/mise";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # non-flakes
 
     i3blocks-contrib = {
