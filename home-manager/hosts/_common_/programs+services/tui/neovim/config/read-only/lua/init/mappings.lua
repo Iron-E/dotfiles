@@ -218,7 +218,7 @@ vim.api.nvim_set_keymap("n", "]C", "<Nop>", noremap)
 vim.api.nvim_set_keymap("n", "qN", "[C", noremap)
 vim.api.nvim_set_keymap("n", "[C", "<Nop>", noremap)
 
-vim.api.nvim_set_keymap("n", "qo", [[<Cmd>lua require("plugins.multicursor").wrap_vertical()<CR>g@]], noremap)
+vim.api.nvim_set_keymap("n", "qo", [[<Cmd>lua require("plugins.multicursor").wrap_vertical()<CR>]], noremap)
 
 -- Toggle follow mode
 vim.api.nvim_set_keymap("n", "qf", "q=", noremap)
