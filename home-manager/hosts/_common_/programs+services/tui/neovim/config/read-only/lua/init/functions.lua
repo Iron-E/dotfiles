@@ -77,3 +77,25 @@ function NeatFoldText()
 
 	return ("   %-6d%s"):format(end_ - start + 1, table.concat(lines, " … "))
 end
+
+---@param text string
+---@return string
+function _G.PctEnc(text)
+	local buf = require("string.buffer").new(#text * 3)
+	for i = 1, #text, 1 do
+		local char = string.sub(text, i, i)
+		buf:put("%", bit.tohex(string.byte(char), 2))
+	end
+
+	return buf:get()
+end
+
+---@param text string
+---@return string
+function _G.PctDec(text)
+	local ret = string.gsub(text, "%%(%x%x)", function(h)
+		return string.char(tonumber(h, 16))
+	end)
+
+	return ret
+end
