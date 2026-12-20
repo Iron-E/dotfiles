@@ -48,6 +48,30 @@ vim.api.nvim_set_keymap("n", "<C-L>", "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal
 
 vim.api.nvim_set_keymap("n", "<C-i>", "<Tab>", noremap)
 
+vim.api.nvim_set_keymap("n", "<Leader>%", "", {
+	callback = function()
+		local win = vim.api.nvim_get_current_win()
+		local buf = vim.api.nvim_win_get_buf(win)
+
+		local row, col = unpack(vim.api.nvim_win_get_cursor(win))
+		row = row - 1
+
+		local text = vim.api.nvim_buf_get_text(buf, row, col, row, col + 1)[1]
+
+		local replacement
+		if text == "" then
+			return
+		elseif text == "%" then
+			text = vim.api.nvim_buf_get_text(buf, row, col, row, col + 3)[1]
+			replacement = PctDec(text)
+		else
+			replacement = PctEnc(text)
+		end
+
+		vim.api.nvim_buf_set_text(buf, row, col, row, col + vim.api.nvim_strwidth(text), replacement)
+	end,
+})
+
 --[[
    __  ___
   /  |/  /__ ____________  ___
@@ -251,7 +275,6 @@ vim.api.nvim_set_keymap("n", "<Leader><C-v>", "<Cmd>TogglePaste<CR>", {})
 vim.api.nvim_set_keymap("", "<Leader>rk", "kJi<C-m><Esc>", noremap)
 
 -- Copy to clipboard
-vim.api.nvim_set_keymap("n", "<Leader>%", "<Cmd>%y+<CR>", noremap)
 vim.api.nvim_set_keymap("n", "<Leader>Y", '"+y$', noremap)
 vim.keymap.set({ "x", "n" }, "<Leader>y", '"+y')
 

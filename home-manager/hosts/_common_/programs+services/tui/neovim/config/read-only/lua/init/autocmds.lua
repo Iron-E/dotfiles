@@ -145,7 +145,13 @@ vim.api.nvim_create_autocmd("CmdAtom", {
 	pattern = { "operator", "excmd" },
 	callback = function(ev)
 		local data = ev.data --- @type vim.event.cmdatom.data
-		if data.moved and (data.operator == "y" or (data.type == "excmd" and data.lhs:sub(1, 1) == "y")) then
+		if
+			data.moved
+			and (
+				data.operator == "y"
+				or (data.type == "excmd" and (data.lhs:sub(1, 1) == "y") or data.lhs:sub(1, 2) == "\\y")
+			)
+		then
 			vim.api.nvim_win_set_cursor(ev.win, data.pos)
 		end
 	end,
