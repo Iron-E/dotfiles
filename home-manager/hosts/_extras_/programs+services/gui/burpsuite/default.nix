@@ -5,5 +5,5 @@ in
 {
   imports = util.fs.readSubmodules ./.;
 
-  home.packages = with pkgs; [ burpsuite ];
+  programs.burpsuite.enable = true;
 }
