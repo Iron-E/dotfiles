@@ -1,6 +1,7 @@
 {
   config,
   outputs,
+  lib,
   pkgs,
   ...
 }:
