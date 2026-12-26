@@ -74,7 +74,7 @@ in
 
     vimix-gtk-theme-beryl =
       let
-        vimixPkgs = nixpkgs-vimix.legacyPackages.${prev.stdenv.targetPlatform.system};
+        vimixPkgs = nixpkgs-vimix.legacyPackages.${prev.stdenv.hostPlatform.system};
         result = builtins.tryEval prev.vimix-gtk-themes;
       in
       prev.lib.warnIf result.success "vimix-gtk-themes is back in nixpkgs, nixpkgs-vimix can be removed"
