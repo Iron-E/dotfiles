@@ -35,6 +35,7 @@ vim.api.nvim_set_option_value("inccommand", "split") -- Show regular expression 
 vim.api.nvim_set_option_value("laststatus", 3) -- Only show a statusline at the bottom of the screen
 vim.api.nvim_set_option_value("lazyredraw", true) -- Redraw screen less often
 vim.api.nvim_set_option_value("linebreak", true) -- Break lines at whole words
+vim.api.nvim_set_option_value("modeline", false) -- TODO: re-enable once :trust is added for modelines
 vim.api.nvim_set_option_value("number", true) -- Show the current line number
 vim.api.nvim_set_option_value("pumborder", "rounded") -- Use rounded borders
 vim.api.nvim_set_option_value("relativenumber", true) -- Line numbers relative to current line
