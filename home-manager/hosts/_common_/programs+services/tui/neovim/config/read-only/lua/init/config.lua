@@ -9,47 +9,56 @@
                                              |___/
 --]]
 
-vim.api.nvim_set_option_value("background", "dark", {}) -- Use a dark background
-vim.api.nvim_set_option_value("breakindent", true, {}) -- Preserve tabs when wrapping lines.
-vim.api.nvim_set_option_value("cindent", true, {}) -- More intelligent 'autoindent'
-vim.opt.cinkeys:remove({ "0#" }) -- NOTE: add this back to fts that need it
-vim.opt.cinoptions = { "#-1", "(s", ")1000", "C1", "i0", "j1", "J1", "l1", "L1", "m1" }
-vim.opt.completeopt = { "menuone", "noinsert", "noselect" } -- Completion visual settings
-vim.api.nvim_set_option_value("concealcursor", "nc", {}) -- Don't unconceal in normal or command mode
-vim.api.nvim_set_option_value("cursorline", true, {}) -- Highlight current line
-vim.opt.diffopt:append({ "algorithm:histogram" }) -- better algorithm
-vim.api.nvim_set_option_value("exrc", true, {}) -- Allow project-local config
-vim.opt.fillchars = { fold = " ", msgsep = "▔" } -- Set folds to not trail dots
-vim.api.nvim_set_option_value("foldlevelstart", 99, {}) -- starting fold level
-vim.api.nvim_set_option_value("foldmethod", "indent", {}) -- Set folding to occur from a marker
-vim.api.nvim_set_option_value("foldtext", NeatFoldText, {}) -- Set text of folds
-vim.opt.formatoptions:append("ro")
-vim.api.nvim_set_option_value("ignorecase", true, {}) -- Case insensitive search by default
-vim.api.nvim_set_option_value("inccommand", "split", {}) -- Show regular expression previews in a split
-vim.api.nvim_set_option_value("laststatus", 3, {}) -- Only show a statusline at the bottom of the screen
-vim.api.nvim_set_option_value("lazyredraw", true, {}) -- Redraw screen less often
-vim.api.nvim_set_option_value("linebreak", true, {}) -- Break lines at whole words
-vim.api.nvim_set_option_value("number", true, {}) -- Show the current line number
-vim.api.nvim_set_option_value("pumborder", "rounded", {}) -- Use rounded borders
-vim.api.nvim_set_option_value("relativenumber", true, {}) -- Line numbers relative to current line
-vim.api.nvim_set_option_value("shiftwidth", 0, {}) -- Use tabstop
-vim.api.nvim_set_option_value("showmode", false, {}) -- Don't show the mode name under the statusline
-vim.api.nvim_set_option_value("showtabline", 0, {}) -- Don't show the tabline until tabline plugins load
-vim.api.nvim_set_option_value("smartcase", true, {}) -- Case sensitive when a capital is provided
-vim.api.nvim_set_option_value("smoothscroll", true, {}) -- Scroll virtual lines, not logical lines
-vim.api.nvim_set_option_value("softtabstop", -1, {}) -- Use shiftwidth
-vim.api.nvim_set_option_value("spell", true, {}) -- Check spelling
-vim.api.nvim_set_option_value("splitbelow", true, {}) -- Splits open below
-vim.api.nvim_set_option_value("splitright", true, {}) -- Splits open to the right
-vim.api.nvim_set_option_value("tabstop", 3, {}) -- How many spaces a tab is worth
-vim.api.nvim_set_option_value("termguicolors", true, {}) -- Set color mode
-vim.api.nvim_set_option_value("undodir", vim.fn.stdpath("state") .. "/undodir", {}) -- Put undo history in the state dir
-vim.api.nvim_set_option_value("undofile", true, {}) -- Persist undo history
-vim.api.nvim_set_option_value("visualbell", true, {}) -- Disable beeping
-vim.opt.wildignore = { "*.bak", "*.cache", "*/.git/**/*", "*.min.*", "*/node_modules/**/*", "*.pyc", "*.swp" }
-vim.api.nvim_set_option_value("wildignorecase", true, {}) -- Ignore case for command completions
-vim.opt.wildmode = { "longest:full", "full" } -- Command completion mode
-vim.api.nvim_set_option_value("winborder", "rounded", {}) -- Use rounded borders
+--- @type vim.api.keyset.option
+local append = { operation = "append" }
+
+--- @type vim.api.keyset.option
+local remove = { operation = "remove" }
+
+vim.api.nvim_set_option_value("background", "dark") -- Use a dark background
+vim.api.nvim_set_option_value("breakindent", true) -- Preserve tabs when wrapping lines.
+vim.api.nvim_set_option_value("cindent", true) -- More intelligent 'autoindent'
+vim.api.nvim_set_option_value("cinkeys", { "0#" }, remove) -- NOTE: add this back to fts that need it
+vim.api.nvim_set_option_value("cinoptions", { "#-1", "(s", ")1000", "C1", "i0", "j1", "J1", "l1", "L1", "m1" })
+vim.api.nvim_set_option_value("completeopt", { "menuone", "noinsert", "noselect" }) -- Completion visual settings
+vim.api.nvim_set_option_value("concealcursor", "nc") -- Don't unconceal in normal or command mode
+vim.api.nvim_set_option_value("cursorline", true) -- Highlight current line
+vim.api.nvim_set_option_value("diffopt", { "algorithm:histogram" }, append) -- better algorithm
+vim.api.nvim_set_option_value("exrc", true) -- Allow project-local config
+vim.api.nvim_set_option_value("fillchars", { fold = " ", msgsep = "▔" }, append) -- Set folds to not trail dots
+vim.api.nvim_set_option_value("foldlevelstart", 99) -- starting fold level
+vim.api.nvim_set_option_value("foldmethod", "indent") -- Set folding to occur from a marker
+vim.api.nvim_set_option_value("foldtext", NeatFoldText) -- Set text of folds
+vim.api.nvim_set_option_value("formatoptions", "ro", append)
+vim.api.nvim_set_option_value("ignorecase", true) -- Case insensitive search by default
+vim.api.nvim_set_option_value("inccommand", "split") -- Show regular expression previews in a split
+vim.api.nvim_set_option_value("laststatus", 3) -- Only show a statusline at the bottom of the screen
+vim.api.nvim_set_option_value("lazyredraw", true) -- Redraw screen less often
+vim.api.nvim_set_option_value("linebreak", true) -- Break lines at whole words
+vim.api.nvim_set_option_value("number", true) -- Show the current line number
+vim.api.nvim_set_option_value("pumborder", "rounded") -- Use rounded borders
+vim.api.nvim_set_option_value("relativenumber", true) -- Line numbers relative to current line
+vim.api.nvim_set_option_value("shiftwidth", 0) -- Use tabstop
+vim.api.nvim_set_option_value("showmode", false) -- Don't show the mode name under the statusline
+vim.api.nvim_set_option_value("showtabline", 0) -- Don't show the tabline until tabline plugins load
+vim.api.nvim_set_option_value("smartcase", true) -- Case sensitive when a capital is provided
+vim.api.nvim_set_option_value("smoothscroll", true) -- Scroll virtual lines, not logical lines
+vim.api.nvim_set_option_value("softtabstop", -1) -- Use shiftwidth
+vim.api.nvim_set_option_value("spell", true) -- Check spelling
+vim.api.nvim_set_option_value("splitbelow", true) -- Splits open below
+vim.api.nvim_set_option_value("splitright", true) -- Splits open to the right
+vim.api.nvim_set_option_value("tabstop", 3) -- How many spaces a tab is worth
+vim.api.nvim_set_option_value("termguicolors", true) -- Set color mode
+vim.api.nvim_set_option_value("undodir", vim.fn.stdpath("state") .. "/undodir") -- Put undo history in the state dir
+vim.api.nvim_set_option_value("undofile", true) -- Persist undo history
+vim.api.nvim_set_option_value("visualbell", true) -- Disable beeping
+vim.api.nvim_set_option_value(
+	"wildignore",
+	{ "*.bak", "*.cache", "*/.git/**/*", "*.min.*", "*/node_modules/**/*", "*.pyc", "*.swp" }
+)
+vim.api.nvim_set_option_value("wildignorecase", true) -- Ignore case for command completions
+vim.api.nvim_set_option_value("wildmode", { "longest:full", "full" }) -- Command completion mode
+vim.api.nvim_set_option_value("winborder", "rounded") -- Use rounded borders
 
 -- yes, this is an autocmd. no, it is not in the autocmds file.
 -- i think this is an autocmd about applying my config, so it's probably best to keep it here
