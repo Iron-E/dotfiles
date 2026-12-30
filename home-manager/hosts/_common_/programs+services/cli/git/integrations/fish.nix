@@ -13,7 +13,7 @@
         description = "Change directory to another git repo";
         body = # fish
           ''
-            cd $argv[1]
+            cd "$XDG_PROJECTS_DIR/$argv"
           '';
       };
 
@@ -21,7 +21,7 @@
         description = "Change directory to another git worktree";
         body = # fish
           ''
-            cd $argv[1]
+            cd "$argv"
           '';
       };
 
@@ -100,13 +100,17 @@
     };
 
     completions = {
-      gcd =
-        let
-          dirname = lib.getExe' pkgs.coreutils "dirname";
-        in
-        # fish
+      gcd = # fish
         ''
-          complete -c gcd -f -a '(fd -t d --hidden \'^\.git$\' $XDG_PROJECTS_DIR -X ${dirname} {})'
+          complete -c gcd -f -a '(
+            fd \
+              --base-directory $XDG_PROJECTS_DIR \
+              --type directory \
+              --hidden \
+              --format {//} \
+              --exact .git \
+              --relative-path
+          )'
         '';
 
       gkd = # fish
